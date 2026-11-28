@@ -105,8 +105,9 @@ sudo systemctl start telegram-interactive-bot.service
 > - `User=telegram-bot` / `Group=telegram-bot`：使用非特权用户运行。
 > - `WorkingDirectory=/opt/telegram-interactive-bot`：项目根目录。
 > - `EnvironmentFile=/etc/telegram-interactive-bot/telegram-bot.env`：从独立文件读取配置。
-> - `ExecStart=/usr/local/bin/uv run --frozen --no-dev python -m interactive-bot`：用 uv 启动实际入口。
+> - `ExecStart=/usr/local/bin/uv run --frozen --no-dev python -m interactive-bot`：用 uv 启动新的 HTTPX 运行时（不需要 PTB）。
 > - `Restart=on-failure`、`RestartSec=10`：异常退出后自动重启。
+> - `TimeoutStopSec` 应大于运行时 20 秒排空预算（默认 systemd 90 秒即可）。
 > - `StandardOutput=journal`、`StandardError=journal`：日志统一交给 journald。
 
 ## 二、Docker 部署
@@ -175,9 +176,9 @@ docker rm telegram-interactive-bot
 # 确认容器以非 root 用户运行
 docker run --rm --entrypoint id telegram-interactive-bot:latest
 
-# 确认依赖和项目入口可导入（不连接 Telegram，并确认 SQLAlchemy 不在运行时）
+# 确认依赖和项目入口可导入（不连接 Telegram，并确认 PTB/SQLAlchemy 不在运行时）
 docker run --rm --env-file .env --entrypoint /app/.venv/bin/python telegram-interactive-bot:latest \
-  -c "import importlib, sys; importlib.import_module('interactive-bot.__main__'); assert 'sqlalchemy' not in sys.modules; import telegram, httpx, dotenv; print('deps ok')"
+  -c "import importlib, sys; importlib.import_module('interactive-bot.__main__'); assert 'telegram' not in sys.modules; assert 'sqlalchemy' not in sys.modules; import httpx, dotenv; print('deps ok')"
 ```
 
 ## 三、性能配置、迁移与观测

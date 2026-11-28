@@ -29,6 +29,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# The package validates configuration at import time; the probe is synthetic
+# and must also work without a production .env.
+os.environ.setdefault("BOT_TOKEN", "123456:PROBE_TOKEN")
+os.environ.setdefault("APP_NAME", "perf-probe")
+os.environ.setdefault("ADMIN_GROUP_ID", "-1001234567890")
+os.environ.setdefault("ADMIN_USER_IDS", "1")
+os.environ.setdefault("DISABLE_CAPTCHA", "TRUE")
+os.environ.setdefault("MESSAGE_INTERVAL", "0")
+
 _context_module = importlib.import_module("interactive-bot.runtime.context")
 _models_module = importlib.import_module("interactive-bot.runtime.models")
 BotContext = _context_module.BotContext

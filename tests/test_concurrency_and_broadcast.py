@@ -1,14 +1,13 @@
 import asyncio
 import importlib
-from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
-from telegram.error import BadRequest, RetryAfter
 
 from db import repository
 
 main_mod = importlib.import_module("interactive-bot.__main__")
+bot_api = importlib.import_module("interactive-bot.runtime.bot_api")
 processor = importlib.import_module("interactive-bot.services.update_processor")
 probe = importlib.import_module("scripts.perf_probe")
 
@@ -69,7 +68,7 @@ async def test_broadcast_copies_once_per_user_and_retries(monkeypatch):
     async def copy_message(*args, **kwargs):
         calls.append(kwargs["chat_id"])
         if len(calls) == 1:
-            raise RetryAfter(timedelta(milliseconds=1))
+            raise bot_api.RateLimited(0.001)
         return SimpleNamespace(message_id=1)
 
     bot = probe._configured_bot()
@@ -124,8 +123,12 @@ async def test_clear_retries_rate_limit_and_keeps_failed_chunk_mappings(monkeypa
     )
     monkeypatch.setattr(main_mod, "is_delete_user_messages", True)
     bot = probe._configured_bot()
-    bot.delete_messages.side_effect = [True, BadRequest("cannot delete"),
-                                       RetryAfter(timedelta(milliseconds=1)), True]
+    bot.delete_messages.side_effect = [
+        True,
+        bot_api.BadRequest("cannot delete"),
+        bot_api.RateLimited(0.001),
+        True,
+    ]
     update = probe.build_update("clear", user_id=1, chat_id=-1001, thread_id=314)
 
     await main_mod.clear(update, probe.make_context(bot))

@@ -5,6 +5,7 @@ declared dependencies and the application entry modules are importable.
 """
 
 import importlib
+import importlib.util
 import os
 import sys
 import tempfile
@@ -25,9 +26,12 @@ workdir = Path(tempfile.mkdtemp(prefix="telegram-interactive-bot-smoke-"))
 (workdir / "assets").mkdir(parents=True, exist_ok=True)
 os.chdir(workdir)
 
+if importlib.util.find_spec("telegram") is not None:
+    raise SystemExit("python-telegram-bot is installed; production smoke requires the PTB-free environment")
+
 bot_package = importlib.import_module("interactive-bot")
 
-from db.database import connect, init_db  # noqa: E402
+from db.database import connect, init_db
 
 init_db()
 

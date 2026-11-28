@@ -31,5 +31,8 @@ jobs:
       - name: Unit and performance regression tests
         run: uv run --frozen pytest -q
 
+      - name: Verify production runtime has no PTB
+        run: uv run --frozen python -c "import importlib.util; assert importlib.util.find_spec('telegram') is None"
+
       - name: Smoke check
         run: uv run --frozen python scripts/smoke_test.py

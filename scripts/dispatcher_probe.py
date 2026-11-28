@@ -3,7 +3,9 @@
 Two modes run the same long-polling loop against a local mock Bot API:
 
 - ``botapi``: the new :class:`interactive-bot.runtime.bot_api.BotAPI`
-- ``ptb``: ``telegram.Bot.get_updates`` from python-telegram-bot
+- ``ptb``: ``telegram.Bot.get_updates`` from the legacy baseline environment
+  (this mode intentionally requires the old tree/venv; production no longer
+  installs python-telegram-bot)
 
 Each child process reports startup ``ru_maxrss`` and steady-state ``Pss`` from
 ``/proc/self/smaps_rollup``.  ``--ab`` runs both sequentially and compares the
@@ -106,9 +108,19 @@ async def _run_botapi(base_url: str, duration: float) -> None:
 
 async def _run_ptb(base_url: str, duration: float) -> None:
     # Import the full legacy application so the baseline includes the same
-    # PTB/telegram.ext/handler import cost that production pays today.
+    # PTB/telegram.ext/handler import cost that production pays today.  This
+    # mode must be run from the old baseline tree; the production candidate no
+    # longer declares PTB.
+    try:
+        from telegram import Bot
+    except ImportError:
+        Bot = None
+    if Bot is None:
+        raise RuntimeError(
+            "ptb mode requires the legacy baseline environment with "
+            "python-telegram-bot installed"
+        )
     importlib.import_module("interactive-bot.__main__")
-    from telegram import Bot
 
     bot = Bot(token=TOKEN, base_url=base_url)
     stop = asyncio.Event()
@@ -240,7 +252,6 @@ def main(argv=None) -> int:
         return 0
 
     if args.ab:
-        server_stop = threading.Event()
         server = ThreadingHTTPServer(("127.0.0.1", args.port), _Handler)
         server_thread = threading.Thread(target=server.serve_forever, daemon=True)
         server_thread.start()

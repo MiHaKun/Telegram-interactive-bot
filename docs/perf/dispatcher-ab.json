@@ -1,0 +1,25 @@
+{
+  "host": "uk.zmal.top:7422",
+  "captured_at": "2026-11-28T14:48:00+08:00",
+  "scope": "transport prototype re-run; not a full-application 30-minute A/B",
+  "method": "dispatcher_probe.py --mode ptb --duration 5 --warmup 1 --interval 0.5 (old venv, PYTHONPATH=old tree) and --mode botapi with the candidate .venv/bin/python",
+  "results": {
+    "ptb": {
+      "ru_maxrss_kb": 46132,
+      "pss_median_kb": 36647,
+      "pss_samples_kb": [36647, 36647, 36647, 36647, 36647, 36647, 36647, 36647, 36647, 36647]
+    },
+    "botapi": {
+      "ru_maxrss_kb": 35460,
+      "pss_median_kb": 26664,
+      "pss_samples_kb": [26664, 26664, 26664, 26664, 26664, 26664, 26664, 26664, 26664, 26664]
+    }
+  },
+  "delta_pss_kb": 9983,
+  "threshold_kb": 8192,
+  "prototype_verdict": "PASS",
+  "full_application_ab": {
+    "status": "pending",
+    "required": "30-minute 1-minute sampling after 2-minute warmup on both runtimes with the same business data snapshot and mock load"
+  }
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import importlib.util
 from datetime import datetime, timedelta
 from datetime import time as datetime_time
 from types import SimpleNamespace
@@ -288,6 +289,31 @@ async def test_signal_shutdown_drains_started_work_and_closes_clients(monkeypatc
     assert db_closed == [True]
     assert executor_shutdown == [True]
     assert scheduler._started is False
+
+
+@pytest.mark.asyncio
+async def test_production_runtime_imports_without_ptb(monkeypatch):
+    assert importlib.util.find_spec("telegram") is None
+    importlib.import_module("interactive-bot.__main__")
+
+    api = FakeRunnerAPI([])
+    monkeypatch.setattr(runner.database, "close", lambda: None)
+    monkeypatch.setattr(runner.executor, "shutdown", lambda wait=True: None)
+    stop = asyncio.Event()
+    task = asyncio.create_task(
+        runner.run_bot_async(
+            api=api,
+            scheduler=scheduler_mod.TaskScheduler(),
+            dispatcher=BlockingDispatcher(),
+            stop_event=stop,
+            install_signals=False,
+            shutdown_budget=1,
+        )
+    )
+    await asyncio.sleep(0.02)
+    stop.set()
+    assert await asyncio.wait_for(task, timeout=2) == 0
+    assert api.closed is True
 
 
 @pytest.mark.asyncio

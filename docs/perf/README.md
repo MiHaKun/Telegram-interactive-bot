@@ -84,3 +84,13 @@ RSS 中位数 **47,728 kB**、最大 **48,336 kB**，首末增长 **804 kB**，�
 - 整机 `PSI memory some avg10=0.00`、`available≈518 MB`；当前最大进程是
   `xboard-node`（RSS≈80.5 MB）与 `systemd-journald`（≈51.2 MB，主要是 journal 文件 cache），
   bot 不是整机内存压力的主源。
+
+## 2026-11-28 PTB 运行时移除
+
+- `pyproject.toml` / `uv.lock` 的生产依赖不再包含 `python-telegram-bot`；候选运行时只依赖
+  `httpx`、`python-dotenv` 和标准库。
+- `uv sync --frozen --no-dev` 的独立干净环境已验证：`importlib.util.find_spec('telegram') is None`，
+  `interactive-bot.__main__` 可导入；`scripts/smoke_test.py` 与 `scripts/perf_probe.py --self-test`
+  在无 PTB 环境通过。
+- 传输层原型 A/B（Task 1 Go/No-Go）的原始值见 [dispatcher-ab.json](dispatcher-ab.json)；
+  `dispatcher_probe.py` 的 `ptb` 模式只用于旧基线环境，生产候选不再安装 PTB。

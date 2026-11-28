@@ -351,6 +351,8 @@ async def send_media_group_later(
 
 
 async def forwarding_message_u2a(event: UpdateEvent, ctx: BotContext) -> None:
+    event = _coerce_event(event)
+    ctx = _coerce_context(ctx)
     user = event.effective_user
     if user is None:
         return
@@ -477,6 +479,8 @@ async def _forwarding_message_u2a(event: UpdateEvent, ctx: BotContext) -> None:
 
 
 async def forwarding_message_a2u(event: UpdateEvent, ctx: BotContext) -> None:
+    event = _coerce_event(event)
+    ctx = _coerce_context(ctx)
     user = event.effective_user
     if user is None:
         return
@@ -583,6 +587,8 @@ async def _forwarding_message_a2u(event: UpdateEvent, ctx: BotContext) -> None:
 
 
 async def clear(event: UpdateEvent, ctx: BotContext) -> None:
+    event = _coerce_event(event)
+    ctx = _coerce_context(ctx)
     user = event.effective_user
     chat = event.effective_chat
     message = event.message
@@ -689,6 +695,8 @@ async def _broadcast(ctx: BotContext) -> None:
 
 
 async def broadcast(event: UpdateEvent, ctx: BotContext) -> None:
+    event = _coerce_event(event)
+    ctx = _coerce_context(ctx)
     user = event.effective_user
     chat = event.effective_chat
     message = event.message
