@@ -1,0 +1,31 @@
+{
+  "name": "start_own_bot",
+  "description": "/start@unit_test_bot in private chat (case-insensitive match)",
+  "updates": [
+    {
+      "update_id": 1003,
+      "message": {
+        "message_id": 3,
+        "date": 1732800000,
+        "chat": {
+          "id": 102,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 102,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/start@UNIT_TEST_BOT",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 23
+          }
+        ]
+      }
+    }
+  ]
+}

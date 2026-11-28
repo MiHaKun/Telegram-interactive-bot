@@ -1,0 +1,82 @@
+{
+  "name": "albums",
+  "description": "two albums in one private chat (four updates)",
+  "updates": [
+    {
+      "update_id": 1201,
+      "message": {
+        "message_id": 3201,
+        "date": 1732800000,
+        "chat": {
+          "id": 105,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 105,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "caption": "a1",
+        "media_group_id": "album-a"
+      }
+    },
+    {
+      "update_id": 1202,
+      "message": {
+        "message_id": 3202,
+        "date": 1732800000,
+        "chat": {
+          "id": 105,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 105,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "caption": "a2",
+        "media_group_id": "album-a"
+      }
+    },
+    {
+      "update_id": 1203,
+      "message": {
+        "message_id": 3301,
+        "date": 1732800000,
+        "chat": {
+          "id": 105,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 105,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "caption": "b1",
+        "media_group_id": "album-b"
+      }
+    },
+    {
+      "update_id": 1204,
+      "message": {
+        "message_id": 3302,
+        "date": 1732800000,
+        "chat": {
+          "id": 105,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 105,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "caption": "b2",
+        "media_group_id": "album-b"
+      }
+    }
+  ]
+}

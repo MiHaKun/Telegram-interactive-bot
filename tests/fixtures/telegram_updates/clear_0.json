@@ -1,0 +1,38 @@
+{
+  "name": "clear_0",
+  "description": "/clear with 0 mapped messages",
+  "updates": [
+    {
+      "update_id": 1500,
+      "message": {
+        "message_id": 41,
+        "date": 1732800000,
+        "chat": {
+          "id": -1001234567890,
+          "type": "supergroup",
+          "title": "Admin Group",
+          "is_forum": true
+        },
+        "from": {
+          "id": 1,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/clear",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 6
+          }
+        ],
+        "message_thread_id": 601
+      }
+    }
+  ],
+  "seed": {
+    "clear_count": 0,
+    "thread_id": 601,
+    "user_id": 201
+  }
+}

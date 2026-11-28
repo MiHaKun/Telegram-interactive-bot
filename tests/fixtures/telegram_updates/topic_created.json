@@ -1,0 +1,29 @@
+{
+  "name": "topic_created",
+  "description": "admin creates a forum topic",
+  "updates": [
+    {
+      "update_id": 1403,
+      "message": {
+        "message_id": 33,
+        "date": 1732800000,
+        "chat": {
+          "id": -1001234567890,
+          "type": "supergroup",
+          "title": "Admin Group",
+          "is_forum": true
+        },
+        "from": {
+          "id": 1,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "message_thread_id": 502,
+        "forum_topic_created": {
+          "name": "topic",
+          "icon_color": 7322096
+        }
+      }
+    }
+  ]
+}

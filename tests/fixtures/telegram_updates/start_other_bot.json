@@ -1,0 +1,31 @@
+{
+  "name": "start_other_bot",
+  "description": "/start sent to another bot in private chat (must not route as start)",
+  "updates": [
+    {
+      "update_id": 1002,
+      "message": {
+        "message_id": 2,
+        "date": 1732800000,
+        "chat": {
+          "id": 101,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 101,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/start@other_bot",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 16
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "topic_reopened",
+  "description": "admin reopens a forum topic",
+  "updates": [
+    {
+      "update_id": 1402,
+      "message": {
+        "message_id": 32,
+        "date": 1732800000,
+        "chat": {
+          "id": -1001234567890,
+          "type": "supergroup",
+          "title": "Admin Group",
+          "is_forum": true
+        },
+        "from": {
+          "id": 1,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "message_thread_id": 501,
+        "forum_topic_reopened": {}
+      }
+    }
+  ]
+}

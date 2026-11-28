@@ -1,0 +1,33 @@
+{
+  "name": "clear_denied",
+  "description": "/clear by non-admin",
+  "updates": [
+    {
+      "update_id": 1601,
+      "message": {
+        "message_id": 42,
+        "date": 1732800000,
+        "chat": {
+          "id": -1001234567890,
+          "type": "supergroup",
+          "title": "Admin Group",
+          "is_forum": true
+        },
+        "from": {
+          "id": 999,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/clear",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 6
+          }
+        ],
+        "message_thread_id": 602
+      }
+    }
+  ]
+}

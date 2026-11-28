@@ -1,0 +1,31 @@
+{
+  "name": "start",
+  "description": "private /start",
+  "updates": [
+    {
+      "update_id": 1001,
+      "message": {
+        "message_id": 1,
+        "date": 1732800000,
+        "chat": {
+          "id": 100,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 100,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/start",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 6
+          }
+        ]
+      }
+    }
+  ]
+}

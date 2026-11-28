@@ -1,0 +1,39 @@
+{
+  "name": "reply",
+  "description": "private reply to a mapped message",
+  "updates": [
+    {
+      "update_id": 1102,
+      "message": {
+        "message_id": 5,
+        "date": 1732800000,
+        "chat": {
+          "id": 104,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 104,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "reply",
+        "reply_to_message": {
+          "message_id": 99,
+          "date": 1732799999,
+          "chat": {
+            "id": 104,
+            "type": "private",
+            "first_name": "User"
+          },
+          "from": {
+            "id": 104,
+            "is_bot": false,
+            "first_name": "User"
+          },
+          "text": "quoted"
+        }
+      }
+    }
+  ]
+}

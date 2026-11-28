@@ -1,0 +1,24 @@
+{
+  "name": "text",
+  "description": "private plain text",
+  "updates": [
+    {
+      "update_id": 1101,
+      "message": {
+        "message_id": 4,
+        "date": 1732800000,
+        "chat": {
+          "id": 103,
+          "type": "private",
+          "first_name": "User"
+        },
+        "from": {
+          "id": 103,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "hello"
+      }
+    }
+  ]
+}

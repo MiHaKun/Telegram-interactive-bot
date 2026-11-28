@@ -1,0 +1,34 @@
+{
+  "name": "vcode_missing_fields",
+  "description": "captcha callback with truncated data",
+  "updates": [
+    {
+      "update_id": 1304,
+      "callback_query": {
+        "id": "cb-missing",
+        "from": {
+          "id": 109,
+          "is_bot": false,
+          "first_name": "Cap"
+        },
+        "chat_instance": "ci-4",
+        "data": "vcode_",
+        "message": {
+          "message_id": 24,
+          "date": 1732800000,
+          "chat": {
+            "id": 109,
+            "type": "private",
+            "first_name": "Cap"
+          },
+          "from": {
+            "id": 109,
+            "is_bot": false,
+            "first_name": "Cap"
+          },
+          "text": "captcha"
+        }
+      }
+    }
+  ]
+}

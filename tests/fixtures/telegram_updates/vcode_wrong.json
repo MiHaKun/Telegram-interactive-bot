@@ -1,0 +1,34 @@
+{
+  "name": "vcode_wrong",
+  "description": "captcha callback wrong",
+  "updates": [
+    {
+      "update_id": 1302,
+      "callback_query": {
+        "id": "cb-wrong",
+        "from": {
+          "id": 107,
+          "is_bot": false,
+          "first_name": "Cap"
+        },
+        "chat_instance": "ci-2",
+        "data": "vcode_ZZZZZ_107",
+        "message": {
+          "message_id": 22,
+          "date": 1732800000,
+          "chat": {
+            "id": 107,
+            "type": "private",
+            "first_name": "Cap"
+          },
+          "from": {
+            "id": 107,
+            "is_bot": false,
+            "first_name": "Cap"
+          },
+          "text": "captcha"
+        }
+      }
+    }
+  ]
+}

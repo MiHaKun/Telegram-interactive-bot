@@ -1,0 +1,49 @@
+{
+  "name": "broadcast_denied",
+  "description": "/broadcast by non-admin",
+  "updates": [
+    {
+      "update_id": 1702,
+      "message": {
+        "message_id": 45,
+        "date": 1732800000,
+        "chat": {
+          "id": -1001234567890,
+          "type": "supergroup",
+          "title": "Admin Group",
+          "is_forum": true
+        },
+        "from": {
+          "id": 999,
+          "is_bot": false,
+          "first_name": "User"
+        },
+        "text": "/broadcast",
+        "entities": [
+          {
+            "type": "bot_command",
+            "offset": 0,
+            "length": 10
+          }
+        ],
+        "message_thread_id": 701,
+        "reply_to_message": {
+          "message_id": 46,
+          "date": 1732799999,
+          "chat": {
+            "id": -1001234567890,
+            "type": "supergroup",
+            "title": "Admin Group",
+            "is_forum": true
+          },
+          "from": {
+            "id": 1,
+            "is_bot": false,
+            "first_name": "User"
+          },
+          "text": "quoted"
+        }
+      }
+    }
+  ]
+}
