@@ -34,6 +34,15 @@ User instructed: “直接上线,炸了再回退” (deploy directly; roll back 
 - Two established TLS connections to Telegram API (`149.154.166.110:443`), consistent with long polling.
 - `journalctl -u telegram-bot` since start: no ERROR/exception/traceback entries.
 - `pgrep -f interactive-bot`: only the new `17626` process; old PID gone.
+- Telegram `getMe`: username `kmizmal_bot`; `getWebhookInfo`: `url` empty, `pending_update_count=0`, no last error.
+
+## Post-cutover 30-minute observation (2026-11-28 18:15 CST)
+
+- Uptime: `36:22`; `MainPID=17626` unchanged, `NRestarts=0`, `ActiveState=active`.
+- Cgroup: `MemoryCurrent=30,871,552 B` (29.4 MiB), `MemoryPeak=31,145,984 B` (29.7 MiB).
+- Process: `VmRSS=43,612 kB`, `VmHWM=43,612 kB`, `Pss=41,226 kB`, `Threads=2`.
+- No ERROR/exception/traceback entries in `journalctl` since the 17:39:24 start.
+- Old production baseline cgroup from 2026-11-28 12:09 was `34,922,496 B`; the new runtime is lower in this idle sample, but this is not the planned same-load full A/B.
 
 ## Rollback procedure
 
