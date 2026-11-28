@@ -47,3 +47,13 @@
 
 - 本文件不记录任何 token、原始请求体、验证码或用户消息原文。
 - 生产 24h 巡检最终数据、同机 PTB 完整基线 PSS 与处理 P95、生产峰值流量仍为计划 §1 的“待补充”，不在本任务伪造。
+
+## 原型 Go/No-Go（Task 1, Step 5）
+
+- 执行机：`uk.zmal.top`（与生产同一台），Python 3.11.18、PTB 22.8、HTTPX 0.28.1。
+- 方法：`scripts/dispatcher_probe.py --ab --duration 20 --warmup 2 --interval 1`；两个独立子进程各自对 localhost mock `getUpdates` 保持长轮询。PTB 模式 import 完整旧应用（含 `telegram.ext`/handlers）；BotAPI 模式 import 最小 `runtime.bot_api`。
+- 原始结果（2026-11-28）：
+  - PTB 基线：`ru_maxrss=46,216 kB`，稳态 PSS 中位数 **36,197 kB**。
+  - BotAPI 原型：`ru_maxrss=35,596 kB`，稳态 PSS 中位数 **25,857 kB**。
+  - 差值：**10,340 kB（约 10.1 MiB）**，达到 §1 原型门槛（≥8 MiB）→ **GO**。
+- 说明：本原型只验证传输层内存下限，不等于完整应用上线验收；Task 5 仍需完整 A/B。
