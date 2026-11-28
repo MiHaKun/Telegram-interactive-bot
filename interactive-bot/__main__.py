@@ -393,6 +393,11 @@ init_db()
 
 
 if __name__ == "__main__":
+    if os.getenv("BOT_RUNTIME", "").strip().lower() == "lite":
+        from .runtime.runner import run_bot
+
+        raise SystemExit(run_bot())
+
     http = http_settings()
     builder = (
         ApplicationBuilder()

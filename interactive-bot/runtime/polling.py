@@ -21,6 +21,7 @@ from .models import InvalidUpdate, UpdateEvent, parse_update
 logger = logging.getLogger(__name__)
 
 Dispatch = Callable[[UpdateEvent], Awaitable[None]]
+_STOPPED = object()
 
 
 class InvalidBatch(ValueError):
@@ -58,7 +59,9 @@ class Poller:
         backoff = 1.0
         while not stop.is_set():
             try:
-                updates = await self._api.get_updates(offset, timeout=25, limit=self.limit)
+                updates = await self._get_updates_or_stop(offset, stop)
+                if updates is _STOPPED:
+                    break
             except bot_api.RateLimited as error:
                 logger.warning("getUpdates rate limited; retry_after=%s", error.retry_after)
                 await self._wait_or_stop(error.retry_after, stop)
@@ -100,6 +103,33 @@ class Poller:
                 break
             offset = max(event.update_id for event in events) + 1
             await asyncio.sleep(0)
+
+    async def _get_updates_or_stop(self, offset: int | None, stop: asyncio.Event):
+        """Await one long poll, but abort the HTTP wait when shutdown starts.
+
+        The request task is separate from the poller task so cancellation does
+        not touch a handler that is already running.
+        """
+        getter = asyncio.create_task(
+            self._api.get_updates(offset, timeout=25, limit=self.limit)
+        )
+        stopper = asyncio.create_task(stop.wait())
+        try:
+            done, _ = await asyncio.wait(
+                {getter, stopper}, return_when=asyncio.FIRST_COMPLETED
+            )
+        except asyncio.CancelledError:
+            getter.cancel()
+            stopper.cancel()
+            await asyncio.gather(getter, stopper, return_exceptions=True)
+            raise
+        if getter in done:
+            stopper.cancel()
+            await asyncio.gather(stopper, return_exceptions=True)
+            return await getter
+        getter.cancel()
+        await asyncio.gather(getter, return_exceptions=True)
+        return _STOPPED
 
     def _delay(self, base: float) -> float:
         return max(0.0, base * (1.0 + self._jitter()))

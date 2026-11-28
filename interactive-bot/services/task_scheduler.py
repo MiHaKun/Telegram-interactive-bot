@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, time as datetime_time, timedelta
+from collections.abc import Awaitable, Callable
+from datetime import datetime, timedelta
+from datetime import time as datetime_time
 from types import SimpleNamespace
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -39,15 +41,27 @@ class ScheduledJob:
 class TaskScheduler:
     """Minimal replacement for ``telegram.ext.JobQueue`` used by this bot."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        now: Callable[[], datetime] | None = None,
+        sleep: Callable[[float], Awaitable[None]] | None = None,
+    ) -> None:
         self._application = None
+        self._context_factory: Callable[[ScheduledJob], Any] | None = None
         self._jobs: set[ScheduledJob] = set()
         self._named: dict[str, ScheduledJob] = {}
         self._daily_specs: list[tuple[Callback, datetime_time, str | None]] = []
         self._started = False
+        self._now = now or datetime.now
+        self._sleep = sleep or asyncio.sleep
 
     def set_application(self, application) -> None:
         self._application = application
+
+    def set_context_factory(self, factory: Callable[[ScheduledJob], Any]) -> None:
+        """Supply a runtime-native context for callbacks (used by runner)."""
+        self._context_factory = factory
 
     async def start(self) -> None:
         self._started = True
@@ -83,7 +97,7 @@ class TaskScheduler:
 
         async def runner() -> None:
             try:
-                await asyncio.sleep(delay)
+                await self._sleep(delay)
                 if not job.cancelled:
                     await callback(self._make_context(job))
             except asyncio.CancelledError:
@@ -134,18 +148,19 @@ class TaskScheduler:
         async def runner() -> None:
             try:
                 while not job.cancelled:
-                    now = datetime.now()
-
+                    now = self._now()
                     target = datetime.combine(now.date(), at)
                     if target <= now:
                         target += timedelta(days=1)
-                    await asyncio.sleep((target - now).total_seconds())
-                    if not job.cancelled:
+                    await self._sleep((target - now).total_seconds())
+                    if job.cancelled:
+                        break
+                    try:
                         await callback(self._make_context(job))
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                logger.exception("daily job failed: %s", name)
+                    except Exception:
+                        # A failed daily pass must not kill the schedule; the
+                        # next occurrence is still armed.
+                        logger.exception("daily job failed: %s", name)
             finally:
                 self._forget(job)
 
@@ -168,6 +183,8 @@ class TaskScheduler:
             self._named.pop(job.name, None)
 
     def _make_context(self, job: ScheduledJob):
+        if self._context_factory is not None:
+            return self._context_factory(job)
         if self._application is None:
             raise RuntimeError("scheduler is not attached to an application")
         return SimpleNamespace(
