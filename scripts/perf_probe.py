@@ -29,6 +29,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+_context_module = importlib.import_module("interactive-bot.runtime.context")
+_models_module = importlib.import_module("interactive-bot.runtime.models")
+BotContext = _context_module.BotContext
+Chat = _models_module.Chat
+MessageEvent = _models_module.MessageEvent
+UpdateEvent = _models_module.UpdateEvent
+UserIdentity = _models_module.UserIdentity
+
 SCENARIOS = ("text", "reply", "media", "new_user", "clear", "broadcast")
 
 
@@ -40,60 +48,40 @@ def build_update(
     message_id: int = 100,
     thread_id: int = 7,
     media_group_id: str | None = None,
-):
-    """Build a synthetic Update with only the fields the handlers read."""
+) -> UpdateEvent:
+    """Build a synthetic UpdateEvent with only the fields the handlers read."""
     if kind not in SCENARIOS:
         raise ValueError(f"unknown scenario: {kind}")
 
-    user = MagicMock()
-    user.id = user_id
-    user.full_name = "Test User"
-    user.username = "tester"
-    user.first_name = "Test"
-    user.last_name = "User"
-    user.is_premium = False
-
-    message = MagicMock()
-    message.id = message_id
-    message.message_id = message_id
-    message.chat = MagicMock(id=chat_id)
-    message.effective_chat = message.chat
-    message.from_user = user
-    message.text = "hello"
-    message.caption_html = None
-    message.message_thread_id = thread_id
-    message.effective_attachment = None
-    message.forum_topic_created = None
-    message.forum_topic_closed = None
-    message.forum_topic_reopened = None
-    message.reply_to_message = (
-        MagicMock(message_id=99) if kind in ("reply", "broadcast") else None
+    user = UserIdentity(
+        id=user_id,
+        first_name="Test",
+        last_name="User",
+        username="tester",
+        is_premium=False,
     )
-    message.media_group_id = media_group_id if kind == "media" else None
-    for method in ("reply_html", "reply_text", "reply_photo", "delete", "edit_text"):
-        setattr(message, method, AsyncMock())
+    message = MessageEvent(
+        message_id=message_id,
+        chat=Chat(id=chat_id, type="private" if chat_id > 0 else "supergroup"),
+        from_user=user,
+        text="hello",
+        message_thread_id=thread_id,
+        reply_to_message_id=99 if kind in ("reply", "broadcast") else None,
+        media_group_id=media_group_id if kind == "media" else None,
+    )
+    return UpdateEvent(update_id=message_id, kind="message", message=message)
 
-    update = MagicMock()
-    update.update_id = message_id
-    update.message = message
-    update.effective_user = user
-    update.effective_chat = message.chat
-    update.callback_query = None
-    return update
 
-
-def make_context(bot=None):
-    """Build a PTB-like context with an AsyncMock bot and isolated state."""
-    context = MagicMock()
-    context.bot = bot if bot is not None else AsyncMock()
-    context.user_data = {}
-    context.chat_data = {}
-    context.bot_data = {}
-    context.application = MagicMock()
-    context.application.user_data = defaultdict(dict)
-    context.job_queue = MagicMock()  # run_once is synchronous in PTB
-    context.job = None
-    return context
+def make_context(bot=None) -> BotContext:
+    """Build a transport-neutral context with an AsyncMock bot."""
+    application = MagicMock()
+    application.user_data = defaultdict(dict)
+    return BotContext(
+        bot=bot if bot is not None else AsyncMock(),
+        job_queue=MagicMock(),  # run_once is synchronous in the fake queue
+        job=None,
+        application=application,
+    )
 
 
 def summarize(values) -> dict:

@@ -7,6 +7,7 @@ alive in memory.
 
 from __future__ import annotations
 
+import html
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -62,6 +63,17 @@ class MessageEvent:
     forum_topic_created: str | None = None
     forum_topic_closed: bool = False
     forum_topic_reopened: bool = False
+
+    @property
+    def caption_html(self) -> str | None:
+        """HTML-escaped caption, matching the value media-group rows persist.
+
+        Entity markup is intentionally not reconstructed here: the value is
+        only stored for diagnostics and never sent back to Telegram.
+        """
+        if self.caption is None:
+            return None
+        return html.escape(self.caption, quote=False)
 
 
 @dataclass(slots=True)
