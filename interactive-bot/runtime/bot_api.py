@@ -15,9 +15,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+from collections.abc import Mapping
 from contextlib import ExitStack
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 import httpx
 
@@ -120,7 +121,7 @@ class BotAPI:
             self._business.aclose(), self._polling.aclose(), return_exceptions=True
         )
 
-    async def __aenter__(self) -> "BotAPI":
+    async def __aenter__(self) -> BotAPI:
         return self
 
     async def __aexit__(self, *exc_info) -> None:

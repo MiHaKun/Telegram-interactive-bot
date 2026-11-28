@@ -9,7 +9,6 @@ from pathlib import Path
 import httpx
 import pytest
 
-
 errors = importlib.import_module("interactive-bot.runtime.bot_api")
 BotAPI = errors.BotAPI
 
