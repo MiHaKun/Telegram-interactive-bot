@@ -52,6 +52,11 @@ def mention_html(user_id: int, name: str | None) -> str:
     return f'<a href="tg://user?id={int(user_id)}">{safe_name}</a>'
 
 
+def _html_text(value: object) -> str:
+    """Escape dynamic text interpolated into a Telegram HTML message."""
+    return html.escape(str(value or ""), quote=False)
+
+
 def _coerce_event(event):
     """Accept either the new model or a legacy PTB Update."""
     if isinstance(event, UpdateEvent):
@@ -155,15 +160,15 @@ async def start(event: UpdateEvent, ctx: BotContext) -> None:
                 chat_id=chat.id,
                 text="⚠️⚠️后台管理群组设置错误，请检查配置。⚠️⚠️\n"
                 f"你需要确保已经将机器人 @{ctx.bot.username} 邀请入管理群组并且给与了管理员权限。\n"
-                f"错误细节：{error}\n",
+                f"错误细节：{_html_text(error)}\n",
                 parse_mode="HTML",
             )
             return
         await ctx.bot.send_message(
             chat_id=chat.id,
-            text=f"你好管理员 {user.first_name}({user.id})\n\n"
+            text=f"你好管理员 {_html_text(user.first_name)}({user.id})\n\n"
             f"欢迎使用 {app_name} 机器人。\n\n 目前你的配置完全正确。"
-            f"可以在群组 <b> {bg.title} </b> 中使用机器人。",
+            f"可以在群组 <b> {_html_text(bg.title)} </b> 中使用机器人。",
             parse_mode="HTML",
         )
     else:
