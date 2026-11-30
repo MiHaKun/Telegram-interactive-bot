@@ -143,6 +143,40 @@ async def test_non_json_502_is_transient():
 
 
 @pytest.mark.asyncio
+async def test_json_502_error_code_is_transient():
+    """An upstream proxy answers with JSON ``ok:false``; it is still a 5xx."""
+
+    def handler(request):
+        return json_response(
+            {"ok": False, "error_code": 502, "description": "Bad Gateway"},
+            status_code=502,
+        )
+
+    api = make_api(handler)
+    try:
+        with pytest.raises(errors.TransientError):
+            await api.call("sendMessage", {"chat_id": 1, "text": "x"})
+    finally:
+        await api.close()
+
+
+@pytest.mark.asyncio
+async def test_json_5xx_without_error_code_is_transient():
+    def handler(request):
+        return json_response(
+            {"ok": False, "description": "Service Unavailable"},
+            status_code=503,
+        )
+
+    api = make_api(handler)
+    try:
+        with pytest.raises(errors.TransientError):
+            await api.call("sendMessage", {"chat_id": 1, "text": "x"})
+    finally:
+        await api.close()
+
+
+@pytest.mark.asyncio
 async def test_401_is_auth_error_and_redacts_token():
     def handler(request):
         return json_response(

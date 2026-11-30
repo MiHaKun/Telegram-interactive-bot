@@ -233,6 +233,12 @@ class BotAPI:
         if data["ok"] is False:
             code = data.get("error_code", status)
             description = data.get("description") or "telegram api error"
+            # Upstream proxies can answer 5xx with a JSON body of their own
+            # (``{"ok": false, "error_code": 502, "description": "Bad Gateway"}``).
+            # Any 5xx is a server-side failure and must stay retryable, never a
+            # terminal BotAPIError.
+            if status >= 500 or (isinstance(code, int) and code >= 500):
+                raise TransientError(str(description))
             if code == 429:
                 parameters = data.get("parameters")
                 retry_after = 1.0
